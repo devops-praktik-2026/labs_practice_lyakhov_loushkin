@@ -7,8 +7,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from orders.config import settings
 from orders.api import router
+from orders.config import settings
 
 app = FastAPI(
     title="Сервис заказов",

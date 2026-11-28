@@ -1,6 +1,7 @@
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
 
 from orders import models, schemas
 from orders.db import get_db
@@ -14,7 +15,7 @@ def create_order(order: schemas.OrderCreate, db: Session = Depends(get_db)):
         account_id=order.account_id,
         item=order.item,
         quantity=order.quantity,
-        created_at=datetime.now(timezone.utc)  # Явно задаём время
+        created_at=datetime.now(UTC),  # Явно задаём время
     )
     db.add(db_order)
     db.commit()

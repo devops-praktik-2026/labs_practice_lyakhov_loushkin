@@ -4,14 +4,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from orders.main import app
 from orders.db import Base, get_db
+from orders.main import app
 
 # Создаём тестовую базу в памяти (SQLite)
 engine = create_engine(
-    "sqlite:///:memory:",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool
+    "sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -45,8 +43,4 @@ def client():
 
 @pytest.fixture
 def order_payload():
-    return {
-        "account_id": 1,
-        "item": "Тестовая пицца",
-        "quantity": 2
-    }
+    return {"account_id": 1, "item": "Тестовая пицца", "quantity": 2}

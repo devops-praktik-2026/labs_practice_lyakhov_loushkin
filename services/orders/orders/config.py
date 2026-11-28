@@ -21,4 +21,5 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./orders.db"
 
+
 settings = Settings()
