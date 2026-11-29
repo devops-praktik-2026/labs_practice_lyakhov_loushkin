@@ -17,5 +17,7 @@ class Settings(BaseSettings):
     # Таймаут для запросов к сервису клиентов
     accounts_timeout_seconds: float = 2.0
 
+    database_url: str = "sqlite:///./orders.db"
+
 
 settings = Settings()

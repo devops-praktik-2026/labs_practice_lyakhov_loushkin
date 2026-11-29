@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String, DateTime
+
+from sqlalchemy import Column, DateTime, Integer, String
+
 from orders.db import Base
 
 

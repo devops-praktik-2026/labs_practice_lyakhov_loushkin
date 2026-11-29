@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from orders.api import router
 from orders.config import settings
 from orders.api import router  # <-- ВАЖНО
 
@@ -18,4 +19,4 @@ class HealthRead(BaseModel):
 def health() -> HealthRead:
     return HealthRead(status="ok", service=settings.service_name)
 
-app.include_router(router)  # <-- ВАЖНО
+app.include_router(router)
