@@ -37,5 +37,6 @@ def get_session() -> Iterator[Session]:
     with SessionFactory() as session:
         yield session
 
+
 # Алиас для совместимости с импортами в api.py
 get_db = get_session
