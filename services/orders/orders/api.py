@@ -46,9 +46,4 @@ def get_orders_by_account(
     limit: int = 100,
     db: Session = Depends(get_db),
 ):
-    return (
-        db.query(models.Order)
-        .filter(models.Order.account_id == account_id)
-        .limit(limit)
-        .all()
-    )
+    return db.query(models.Order).filter(models.Order.account_id == account_id).limit(limit).all()

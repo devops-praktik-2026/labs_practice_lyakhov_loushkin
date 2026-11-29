@@ -1,4 +1,3 @@
-
 """Подключение к базе данных.
 
 Здесь намеренно используется синхронный SQLAlchemy: он проще читается,
@@ -30,7 +29,6 @@ SessionFactory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=Fal
 
 
 def get_session() -> Iterator[Session]:
-
     """Отдаёт сессию базы данных на время одного запроса.
 
     FastAPI подставляет её в обработчики через Depends(get_session).
@@ -38,7 +36,6 @@ def get_session() -> Iterator[Session]:
     """
     with SessionFactory() as session:
         yield session
-
 
 
 # Алиас для совместимости с импортами в api.py

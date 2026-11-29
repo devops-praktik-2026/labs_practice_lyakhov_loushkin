@@ -21,6 +21,7 @@ def setup_database():
     yield
     Base.metadata.drop_all(bind=engine)
 
+
 def override_get_db():
     """Подменяет get_db на тестовую сессию."""
     try:
@@ -29,18 +30,17 @@ def override_get_db():
     finally:
         db.close()
 
+
 # Принудительно подменяем зависимость в приложении
 app.dependency_overrides[get_db] = override_get_db
+
+
 @pytest.fixture
 def client():
     with TestClient(app) as c:
         yield c
 
+
 @pytest.fixture
 def order_payload():
-    return {
-        "account_id": 1,
-        "item": "Тестовая пицца",
-        "quantity": 2
-    }
-
+    return {"account_id": 1, "item": "Тестовая пицца", "quantity": 2}
