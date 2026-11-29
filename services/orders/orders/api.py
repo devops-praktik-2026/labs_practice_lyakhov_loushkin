@@ -9,7 +9,11 @@ from orders.db import get_db
 router = APIRouter()
 
 
-@router.post("/orders", response_model=schemas.OrderResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/orders",
+    response_model=schemas.OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_order(order: schemas.OrderCreate, db: Session = Depends(get_db)):
     db_order = models.Order(
         account_id=order.account_id,
@@ -34,3 +38,12 @@ def get_order_by_id(order_id: int, db: Session = Depends(get_db)):
         )
 
     return order
+
+
+@router.get("/orders", response_model=list[schemas.OrderResponse])
+def get_orders_by_account(
+    account_id: int,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+):
+    return db.query(models.Order).filter(models.Order.account_id == account_id).limit(limit).all()

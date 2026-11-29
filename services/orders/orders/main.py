@@ -1,9 +1,3 @@
-"""Точка входа сервиса заказов.
-
-Запуск вручную:
-    uvicorn orders.main:app --reload --port 8002
-"""
-
 from fastapi import FastAPI
 from pydantic import BaseModel
 
