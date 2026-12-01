@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 
+
 def test_create_order_returns_201(client, order_payload):
     response = client.post("/orders", json=order_payload)
 
@@ -58,7 +59,10 @@ def test_get_orders_by_account_id(client, order_payload):
     assert response_empty.status_code == 200
     assert response_empty.json() == []
 
-def test_create_order_for_missing_account_returns_404(client, order_payload, mock_ensure_account_exists):
+
+def test_create_order_for_missing_account_returns_404(
+    client, order_payload, mock_ensure_account_exists
+):
     mock_ensure_account_exists.side_effect = HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
         detail="account 999999 not found",
@@ -66,3 +70,16 @@ def test_create_order_for_missing_account_returns_404(client, order_payload, moc
     order_payload["account_id"] = 999999
     response = client.post("/orders", json=order_payload)
     assert response.status_code == 404
+
+
+def test_create_order_when_accounts_unavailable_returns_503(
+    client, order_payload, mock_ensure_account_exists
+):
+    from fastapi import HTTPException, status
+
+    mock_ensure_account_exists.side_effect = HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Сервис клиентов не отвечает",
+    )
+    response = client.post("/orders", json=order_payload)
+    assert response.status_code == 503

@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from orders import models, schemas
-from orders.db import get_db
 from orders.accounts_client import ensure_account_exists
+from orders.db import get_db
 
 router = APIRouter()
 
