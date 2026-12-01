@@ -38,6 +38,7 @@ services:
     build: ./services/orders
     environment:
       ACCOUNTS_URL: http://accounts:8000
+      DATABASE_URL: postgresql+psycopg://praktikum:praktikum@db:5432/accounts
     depends_on:
       accounts:
         condition: service_healthy

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from orders import models, schemas
 from orders.db import get_db
+from orders.accounts_client import ensure_account_exists
 
 router = APIRouter()
 
@@ -15,6 +16,7 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
 )
 def create_order(order: schemas.OrderCreate, db: Session = Depends(get_db)):
+    ensure_account_exists(order.account_id)
     db_order = models.Order(
         account_id=order.account_id,
         item=order.item,
