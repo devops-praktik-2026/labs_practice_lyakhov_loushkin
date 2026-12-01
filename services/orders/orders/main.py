@@ -13,6 +13,7 @@ app = FastAPI(
 
 Base.metadata.create_all(bind=engine)
 
+
 class HealthRead(BaseModel):
     status: str
     service: str
