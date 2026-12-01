@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from orders.api import router
 from orders.config import settings
+from orders.db import Base, engine
 
 app = FastAPI(
     title="Сервис заказов",
@@ -10,6 +11,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
+Base.metadata.create_all(bind=engine)
 
 class HealthRead(BaseModel):
     status: str

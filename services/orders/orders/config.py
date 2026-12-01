@@ -8,16 +8,12 @@ class Settings(BaseSettings):
 
     service_name: str = "orders"
 
-    # URL для подключения к базе данных (ОБЯЗАТЕЛЬНО!)
+    # По умолчанию SQLite (для локальных тестов).
+    # В compose.yaml подставляется PostgreSQL.
     database_url: str = "sqlite:///./orders.db"
 
-    # Куда ходить за проверкой клиента
     accounts_url: str = "http://localhost:8001"
-
-    # Таймаут для запросов к сервису клиентов
     accounts_timeout_seconds: float = 2.0
-
-    database_url: str = "sqlite:///./orders.db"
 
 
 settings = Settings()
