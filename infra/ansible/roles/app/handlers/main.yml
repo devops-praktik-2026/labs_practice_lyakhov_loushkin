@@ -1,0 +1,6 @@
+---
+- name: Restart orders service
+  community.general.supervisorctl:
+    name: orders
+    state: restarted
+  become: yes
