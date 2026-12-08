@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Проверить номер версии
+        run: |
+          python3 - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          config = Path("services/orders/pyproject.toml") # Уточни путь, если он другой!
+          version = tomllib.loads(config.read_text())["project"]["version"]
+          assert os.environ["GITHUB_REF_NAME"] == f"v{version}", f"Tag {os.environ['GITHUB_REF_NAME']} != v{version}"
+          PY
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build
+
+      - name: Собрать пакет
+        run: |
+          python -m build --wheel --outdir dist services/orders
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd dist
+          sha256sum *.whl > SHA256SUMS
+          cd ..
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/SHA256SUMS
+          generate_release_notes: true
