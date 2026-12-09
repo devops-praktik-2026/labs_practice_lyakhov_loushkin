@@ -1,0 +1,9 @@
+---
+# Версия для установки (с префиксом v, как в теге Git)
+version: "v0.1.0"
+
+# Имя репозитория в формате owner/repository
+release_repository: "devops-praktik-2026/labs_practice_lyakhov_loushkin"
+
+# Контрольная сумма файла .whl (будет переопределена через -e при реальном запуске)
+release_checksum: "ffb983a46a7db2afb961597a31620895c88d44b51540d15a28cf99dee3018103  orders-0.1.0-py3-none-any.whl"

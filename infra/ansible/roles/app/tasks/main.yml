@@ -1,36 +1,61 @@
 ---
-- name: Copy wheel package to server
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../../dist/orders-0.1.0-py3-none-any.whl"
-    dest: /tmp/orders-0.1.0-py3-none-any.whl
+- name: Вычислить версию пакета без префикса 'v'
+  ansible.builtin.set_fact:
+    package_version: "{{ version | regex_replace('^v', '') }}"
+
+- name: Создать каталог для релиза
+  ansible.builtin.file:
+    path: "/opt/orders/releases/{{ package_version }}"
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: '0755'
+  become: yes
+
+- name: Скачать wheel-пакет из GitHub Release с проверкой SHA256
+  ansible.builtin.get_url:
+    url: "https://github.com/{{ release_repository }}/releases/download/{{ version }}/orders-{{ package_version }}-py3-none-any.whl"
+    dest: "/opt/orders/releases/{{ package_version }}/orders-{{ package_version }}-py3-none-any.whl"
     owner: deploy
     group: deploy
     mode: '0644'
+    checksum: "{{ release_checksum }}"
+  become: yes
 
-- name: Create Python virtual environment
+- name: Создать виртуальное окружение для версии
   ansible.builtin.pip:
     name: pip
-    virtualenv: /opt/orders/venv
+    virtualenv: "/opt/orders/releases/{{ package_version }}/venv"
     virtualenv_command: /usr/bin/python3 -m venv
   become: yes
 
-- name: Install orders application from wheel
+- name: Установить приложение из wheel в окружение версии
   ansible.builtin.pip:
-    name: /tmp/orders-0.1.0-py3-none-any.whl
-    virtualenv: /opt/orders/venv
+    name: "/opt/orders/releases/{{ package_version }}/orders-{{ package_version }}-py3-none-any.whl"
+    virtualenv: "/opt/orders/releases/{{ package_version }}/venv"
   become: yes
   notify: Restart orders service
 
-- name: Create .env configuration file
+- name: Переключить символическую ссылку current на новую версию
+  ansible.builtin.file:
+    src: "/opt/orders/releases/{{ package_version }}"
+    dest: /opt/orders/current
+    state: link
+    owner: deploy
+    group: deploy
+  become: yes
+  notify: Restart orders service
+
+- name: Создать .env конфигурационный файл
   ansible.builtin.template:
     src: env.j2
-    dest: /opt/orders/.env
+    dest: /opt/orders/current/.env
     owner: deploy
     group: deploy
     mode: '0644'
   notify: Restart orders service
 
-- name: Create supervisor configuration for orders
+- name: Создать конфигурацию supervisor для orders
   ansible.builtin.template:
     src: orders.conf.j2
     dest: /etc/supervisor/conf.d/orders.conf
@@ -40,22 +65,25 @@
   become: yes
   notify: Restart orders service
 
-- name: Ensure supervisor is running
+- name: Убедиться, что supervisor запущен
   ansible.builtin.service:
     name: supervisor
     state: started
     enabled: yes
   become: yes
 
-- name: Flush handlers before health check
+- name: Применить обработчики сейчас
   ansible.builtin.meta: flush_handlers
 
-- name: Check orders health endpoint
+- name: Дождаться работающей версии
   ansible.builtin.uri:
     url: http://127.0.0.1:8000/health
     return_content: yes
     status_code: 200
   register: health_result
-  retries: 5
+  retries: 10
   delay: 2
-  until: health_result.status == 200
+  until: >-
+    health_result.status == 200
+    and (health_result.json.status | default('')) == 'ok'
+    and (health_result.json.version | default('')) == package_version

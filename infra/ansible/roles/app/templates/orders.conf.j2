@@ -1,6 +1,7 @@
 [program:orders]
-directory=/opt/orders
-command=/opt/orders/venv/bin/uvicorn orders.main:app --host 0.0.0.0 --port 8000
+directory=/opt/orders/current
+command=/opt/orders/current/venv/bin/uvicorn orders.main:app --host 0.0.0.0 --port 8000
+environment=PATH="/opt/orders/current/venv/bin"
 user=deploy
 autostart=true
 autorestart=true
